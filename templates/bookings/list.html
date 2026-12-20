@@ -5,9 +5,26 @@
     <div><p class="eyebrow mb-2">Расписание визитов</p><h1 class="mb-1">Записи на обслуживание</h1><p class="text-body-secondary mb-0">Все записи клиентов и назначенные мастера.</p></div>
     <a class="btn btn-primary" href="{% url 'booking_create' %}">Новая запись</a>
 </div>
+<form method="get" class="card p-4 mb-4" aria-label="Поиск по расписанию">
+    <div class="row g-3 align-items-end">
+        {% for field in form %}
+        <div class="col-md-4 col-xl-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <div class="col-xl-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Найти</button>
+            <a href="{% url 'booking_list' %}" class="btn btn-outline-secondary">Сбросить</a>
+        </div>
+    </div>
+    {% for field in form %}
+        {% for error in field.errors %}<div class="text-danger mt-2" role="alert">{{ field.label }}. {{ error }}</div>{% endfor %}
+    {% endfor %}
+</form>
 <section class="card overflow-hidden" aria-label="Список записей">
     {% if bookings %}
-    <div class="card-header px-4 py-3"><span class="fw-semibold">Всего записей</span> <span class="badge text-bg-light ms-2">{{ bookings|length }}</span></div>
+    <div class="card-header px-4 py-3"><span class="fw-semibold">{% if filtered %}Найдено{% else %}Всего записей{% endif %}</span> <span class="badge text-bg-light ms-2">{{ bookings|length }}</span></div>
     <div class="table-responsive">
         <table class="table table-hover mb-0">
             <caption class="visually-hidden">Записи клиентов с датой, услугой, мастером и статусом</caption>
@@ -24,6 +41,13 @@
                 <td>{% include "bookings/status.html" %}</td>
             </tr>{% endfor %}</tbody>
         </table>
+    </div>
+    {% elif form.errors %}
+    <p class="p-4 mb-0">Исправьте параметры поиска и нажмите «Найти».</p>
+    {% elif filtered %}
+    <div class="empty-state">
+        <h2 class="h4">Записи не найдены</h2>
+        <p class="text-body-secondary mb-0">Измените условия или нажмите «Сбросить».</p>
     </div>
     {% else %}
     <div class="empty-state">

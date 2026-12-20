@@ -56,9 +56,32 @@ class BookingForm(forms.Form):
         return phone
 
     def clean_plate(self):
-        plate = self.cleaned_data["plate"].upper().replace(" ", "")
-        # Латинские буквы, похожие на кириллические, приводим к кириллице.
-        plate = plate.translate(str.maketrans("ABEKMHOPCTYX", "АВЕКМНОРСТУХ"))
+        plate = normalize_plate(self.cleaned_data["plate"])
         if not PLATE_RE.match(plate):
             raise forms.ValidationError("госномер должен быть в формате А123ВС73")
         return plate
+
+
+def normalize_plate(value):
+    """Единый формат при записи и поиске, включая похожие латинские буквы."""
+    return value.upper().replace(" ", "").translate(
+        str.maketrans("ABEKMHOPCTYX", "АВЕКМНОРСТУХ")
+    )
+
+
+class BookingFilterForm(forms.Form):
+    plate = forms.CharField(
+        label="Госномер или его часть", required=False, max_length=12,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "А123ВС73"}),
+    )
+    date = forms.DateField(
+        label="Дата визита", required=False, input_formats=["%Y-%m-%d"],
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date", "class": "form-control"}),
+    )
+    master = forms.ModelChoiceField(
+        label="Мастер", required=False, queryset=Master.objects.all(),
+        empty_label="Все мастера", widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    def clean_plate(self):
+        return normalize_plate(self.cleaned_data["plate"])
