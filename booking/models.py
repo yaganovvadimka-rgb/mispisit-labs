@@ -39,6 +39,14 @@ class Master(models.Model):
 class Booking(models.Model):
     """Запись клиента на обслуживание."""
 
+    class Channel(models.TextChoices):
+        UNKNOWN = "unknown", "Не указан"
+        PHONE = "phone", "Телефон"
+        OFFICE = "office", "Лично"
+        MESSENGER = "messenger", "Мессенджер"
+
+    channel = models.CharField("Канал обращения", max_length=12,
+                               choices=Channel.choices, default=Channel.UNKNOWN)
     STATUS_NEW = "Новая"
     STATUS_CHOICES = [
         ("Новая", "Новая"),
