@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import BookingForm
+from .forms import BookingFilterForm, BookingForm
 from .models import Booking, Master, Notification, Rejection, Service
 from .rules import check_booking
 
@@ -21,7 +21,22 @@ def home(request):
 
 def booking_list(request):
     bookings = Booking.objects.select_related("service", "master")
-    return render(request, "bookings/list.html", {"bookings": bookings})
+    form = BookingFilterForm(request.GET)
+    if form.is_valid():
+        filters = form.cleaned_data
+        if filters["plate"]:
+            bookings = bookings.filter(plate__contains=filters["plate"])
+        if filters["date"]:
+            bookings = bookings.filter(date=filters["date"])
+        if filters["master"]:
+            bookings = bookings.filter(master=filters["master"])
+    else:
+        bookings = bookings.none()
+    return render(request, "bookings/list.html", {
+        "bookings": bookings,
+        "form": form,
+        "filtered": form.has_changed(),
+    })
 
 
 def booking_detail(request, booking_id):
