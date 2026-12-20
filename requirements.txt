@@ -1,3 +1,4 @@
+# Django включает встроенные миграции схемы и данных (manage.py migrate).
 Django==5.2.19
 psycopg[binary]==3.3.9
 dj-database-url==3.1.2

@@ -4,7 +4,7 @@ import re
 
 from django import forms
 
-from .models import Master, Service
+from .models import Booking, Master, Service
 
 PLATE_RE = re.compile(r"^[АВЕКМНОРСТУХ]\d{3}[АВЕКМНОРСТУХ]{2}\d{2,3}$")
 
@@ -22,6 +22,8 @@ class BookingForm(forms.Form):
                                     empty_label="— выберите мастера —")
     date = forms.DateField(label="Дата", widget=forms.DateInput(attrs={"type": "date"}))
     time = forms.TimeField(label="Время", widget=forms.TimeInput(attrs={"type": "time", "step": 1800}))
+    channel = forms.ChoiceField(label="Канал обращения", choices=Booking.Channel.choices,
+                                initial=Booking.Channel.UNKNOWN, required=False)
     comment = forms.CharField(label="Комментарий", required=False,
                               widget=forms.Textarea(attrs={"rows": 3}))
 

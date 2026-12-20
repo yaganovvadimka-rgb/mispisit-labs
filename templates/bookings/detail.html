@@ -15,6 +15,7 @@
         <dt class="col-sm-4 mb-1 mb-sm-3">Услуга</dt><dd class="col-sm-8 mb-3">{{ b.service.name }}<br><span class="secondary-text">{{ b.service.duration_min }} мин · от {{ b.service.price }} ₽</span></dd>
         <dt class="col-sm-4 mb-1 mb-sm-3">Мастер</dt><dd class="col-sm-8 mb-3">{{ b.master.name }}<br><span class="secondary-text">{{ b.master.specialization }}</span></dd>
         <dt class="col-sm-4 mb-1 mb-sm-3">Дата и время</dt><dd class="col-sm-8 mb-3 fw-semibold">{{ b.start|date:"d.m.Y" }}, {{ b.start|time:"H:i" }}–{{ b.end|time:"H:i" }}</dd>
+        <dt class="col-sm-4 mb-1 mb-sm-3">Канал обращения</dt><dd class="col-sm-8 mb-3">{{ b.get_channel_display }}</dd>
         <dt class="col-sm-4 mb-1 mb-sm-3">Комментарий</dt><dd class="col-sm-8 mb-3">{{ b.comment|default:"Не указан"|linebreaksbr }}</dd>
         <dt class="col-sm-4 mb-1 mb-sm-0">Создана</dt><dd class="col-sm-8 mb-0">{{ b.created_at|date:"d.m.Y H:i" }}</dd>
     </dl>

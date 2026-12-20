@@ -76,6 +76,7 @@ def booking_create(request):
                     master=data["master"],
                     date=data["date"],
                     time=data["time"],
+                    channel=data["channel"] or Booking.Channel.UNKNOWN,
                     comment=data["comment"],
                 )
                 # Запись и сообщение сохраняются вместе: при ошибке откатываются оба.

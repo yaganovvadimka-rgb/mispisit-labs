@@ -2,7 +2,7 @@ name: mispisit-yaganov
 
 services:
   app:
-    image: yaganovvadimkargb/mispisit-labs:0.0.5
+    image: yaganovvadimkargb/mispisit-labs:0.0.6
     ports:
       - "8080:8080"
     environment:
@@ -26,6 +26,42 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
+
+  backup:
+    image: postgres:16
+    profiles: ["tools"]
+    environment:
+      PGPASSWORD: app
+    volumes:
+      - ./backup:/backup
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        umask 077
+        pg_dump -h db -U app -d app --clean --if-exists -f /backup/app.sql.tmp
+        mv /backup/app.sql.tmp /backup/app.sql
+        echo "Копия сохранена в backup/app.sql"
+
+  restore:
+    image: postgres:16
+    profiles: ["tools"]
+    environment:
+      PGPASSWORD: app
+    volumes:
+      - ./backup:/backup:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        test -s /backup/app.sql || { echo "Нет копии backup/app.sql" >&2; exit 1; }
+        psql -X -h db -U app -d app -v ON_ERROR_STOP=1 --single-transaction -f /backup/app.sql
 
 volumes:
   dbdata:
